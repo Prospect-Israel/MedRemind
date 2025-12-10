@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - MedRemind{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="header">
+        <h1><i class="fas fa-calendar-day"></i> Today's Medications</h1>
+        <p class="date">{{ today.strftime('%A, %B %d, %Y') }}</p>
+    </div>
+
+    {% if not doses %}
+    <div class="empty-state">
+        <i class="        <i class="fas fa-check-circle fa-3x"></i>
+        <h3>No medications scheduled for today!</h3>
+        <p>Add medications to get started with reminders.</p>
+        <a href="{{ url_for('add_medication') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Your First Medication
+        </a>
+    </div>
+    {% else %}
+    <div class="medications-list">
+        {% for dose in doses %}
+        <div class="medication-card {{ dose.status }}">
+            <div class="medication-time">
+                <span class="time">{{ dose.time }}</span>
+                <span class="status-badge {{ dose.status }}">
+                    {{ dose.status|title }}
+                </span>
+            </div>
+            
+            <div class="medication-details">
+                <h3>{{ dose.medication.name }}</h3>
+                <p class="dosage">{{ dose.medication.dosage }}</p>
+                {% if dose.medication.instructions %}
+                <p class="instructions"><i class="fas fa-info-circle"></i> {{ dose.medication.instructions }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="medication-actions">
+                {% if dose.status == 'pending' %}
+                <a href="{{ url_for('take_medication', log_id=dose.log_id) if dose.log_id else '#' }}" 
+                   class="btn btn-success">
+                    <i class="fas fa-check"></i> Mark Taken
+                </a>
+                <a href="{{ url_for('skip_medication', log_id=dose.log_id) if dose.log_id else '#' }}" 
+                   class="btn btn-warning">
+                    <i class="fas fa-times"></i> Skip
+                </a>
+                {% elif dose.status == 'taken' %}
+                <span class="taken-label"><i class="fas fa-check-circle"></i> Taken</span>
+                {% elif dose.status == 'skipped' %}
+                <span class="skipped-label"><i class="fas fa-times-circle"></i> Skipped</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="stats">
+        <div class="stat-card">
+            <h3>{{ doses|length }}</h3>
+            <p>Doses Today</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ doses|selectattr('status', 'equalto', 'taken')|list|length }}</h3>
+            <p>Taken</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ doses|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+            <p>Pending</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

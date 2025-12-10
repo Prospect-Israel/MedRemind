@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Medication History - MedRemind{% endblock %}
+
+{% block content %}
+<div class="history-page">
+    <div class="page-header">
+        <h1><i class="fas fa-history"></i> Medication History</h1>
+        <p>Last 7 days of medication records</p>
+    </div>
+    
+    {% if not logs %}
+    <div class="empty-state">
+        <i class="fas fa-history fa-3x"></i>
+        <h3>No medication history yet</h3>
+        <p>Your medication history will appear here once you start taking medications</p>
+    </div>
+    {% else %}
+    <div class="history-table-container">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Medication</th>
+                    <th>Dosage</th>
+                    <th>Status</th>
+                    <th>Taken Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr class="status-{{ log.status }}">
+                    <td>{{ log.scheduled_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ log.medication.name }}</td>
+                    <td>{{ log.medication.dosage }}</td>
+                    <td>
+                        <span class="status-badge {{ log.status }}">
+                            {{ log.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if log.taken_time %}
+                            {{ log.taken_time.strftime('%H:%M') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="history-stats">
+        <div class="stat-card">
+            <h3>{{ logs|length }}</h3>
+            <p>Total Records</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ logs|selectattr('status', 'equalto', 'taken')|list|length }}</h3>
+            <p>Taken</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ logs|selectattr('status', 'equalto', 'skipped')|list|length }}</h3>
+            <p>Skipped</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ logs|selectattr('status', 'equalto', 'pending')|list|length }}</h3>
+            <p>Missed</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

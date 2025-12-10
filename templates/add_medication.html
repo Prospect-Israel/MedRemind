@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Add Medication - MedRemind{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1><i class="fas fa-plus-circle"></i> Add New Medication</h1>
+    
+    <form method="POST" action="{{ url_for('add_medication') }}" class="medication-form">
+        <div class="form-group">
+            <label for="name"><i class="fas fa-pills"></i> Medication Name *</label>
+            <input type="text" id="name" name="name" required 
+                   placeholder="e.g., Amoxicillin, Metformin">
+        </div>
+        
+        <div class="form-group">
+            <label for="dosage"><i class="fas fa-weight"></i> Dosage *</label>
+            <input type="text" id="dosage" name="dosage" required 
+                   placeholder="e.g., 500mg, 1 tablet, 5ml">
+        </div>
+        
+        <div class="form-group">
+            <label for="frequency"><i class="fas fa-clock"></i> Frequency *</label>
+            <select id="frequency" name="frequency" required onchange="toggleTimes()">
+                <option value="daily">Daily</option>
+                <option value="twice_daily">Twice Daily (Every 12 hours)</option>
+                <option value="thrice_daily">Three Times Daily</option>
+                <option value="specific_days">Specific Days</option>
+            </select>
+        </div>
+        
+        <div class="form-group" id="times-container">
+            <label><i class="fas fa-clock"></i> Times *</label>
+            <div id="times-list">
+                <div class="time-input">
+                    <input type="time" name="times[]" value="08:00" required>
+                    <button type="button" class="btn-small" onclick="addTime()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="instructions"><i class="fas fa-info-circle"></i> Instructions</label>
+            <textarea id="instructions" name="instructions" rows="3" 
+                      placeholder="e.g., Take with food, Avoid alcohol"></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{{ url_for('medications') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Medication
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function addTime() {
+    const container = document.getElementById('times-list');
+    const newInput = document.createElement('div');
+    newInput.className = 'time-input';
+    newInput.innerHTML = `
+        <input type="time" name="times[]" value="12:00" required>
+        <button type="button" class="btn-small btn-danger" onclick="removeTime(this)">
+            <i class="fas fa-minus"></i>
+        </button>
+    `;
+    container.appendChild(newInput);
+}
+
+function removeTime(button) {
+    const container = document.getElementById('times-list');
+    if (container.children.length > 1) {
+        button.parentElement.remove();
+    }
+}
+
+function toggleTimes() {
+    const frequency = document.getElementById('frequency').value;
+    const timesContainer = document.getElementById('times-container');
+    
+    if (frequency === 'twice_daily') {
+        const timesList = document.getElementById('times-list');
+        timesList.innerHTML = `
+            <div class="time-input">
+                <input type="time" name="times[]" value="08:00" required>
+                <button type="button" class="btn-small" onclick="addTime()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <div class="time-input">
+                <input type="time" name="times[]" value="20:00" required>
+                <button type="button" class="btn-small btn-danger" onclick="removeTime(this)">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        `;
+    } else if (frequency === 'thrice_daily') {
+        const timesList = document.getElementById('times-list');
+        timesList.innerHTML = `
+            <div class="time-input">
+                <input type="time" name="times[]" value="08:00" required>
+                <button type="button" class="btn-small" onclick="addTime()">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            <div class="time-input">
+                <input type="time" name="times[]" value="14:00" required>
+                <button type="button" class="btn-small btn-danger" onclick="removeTime(this)">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+            <div class="time-input">
+                <input type="time" name="times[]" value="20:00" required>
+                <button type="button" class="btn-small btn-danger" onclick="removeTime(this)">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

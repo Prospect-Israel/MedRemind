@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}My Medications - MedRemind{% endblock %}
+
+{% block content %}
+<div class="medications-page">
+    <div class="page-header">
+        <h1><i class="fas fa-prescription-bottle"></i> My Medications</h1>
+        <a href="{{ url_for('add_medication') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Medication
+        </a>
+    </div>
+    
+    {% if not medications %}
+    <div class="empty-state">
+        <i class="fas fa-prescription-bottle fa-3x"></i>
+        <h3>No medications added yet</h3>
+        <p>Add your first medication to start receiving reminders</p>
+        <a href="{{ url_for('add_medication') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Medication
+        </a>
+    </div>
+    {% else %}
+    <div class="medications-grid">
+        {% for med in medications %}
+        <div class="medication-item">
+            <div class="medication-header">
+                <h3>{{ med.name }}</h3>
+                <span class="status-indicator {% if med.is_active %}active{% else %}inactive{% endif %}">
+                    {% if med.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </div>
+            
+            <div class="medication-info">
+                <p><i class="fas fa-weight"></i> <strong>Dosage:</strong> {{ med.dosage }}</p>
+                <p><i class="fas fa-clock"></i> <strong>Frequency:</strong> {{ med.frequency|replace('_', ' ')|title }}</p>
+                
+                {% if med.times %}
+                <p><i class="fas fa-bell"></i> <strong>Times:</strong>
+                {% if med.times.startswith('[') %}
+                    {# Parse JSON manually #}
+                    {% set times_str = med.times|replace('[', '')|replace(']', '')|replace('"', '') %}
+                    {% set times_list = times_str.split(',') %}
+                    {% for time in times_list %}
+                        <span class="time-chip">{{ time.strip() }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="time-chip">{{ med.times }}</span>
+                {% endif %}
+                </p>
+                {% endif %}
+                
+                {% if med.instructions %}
+                <p><i class="fas fa-info-circle"></i> <strong>Instructions:</strong> {{ med.instructions }}</p>
+                {% endif %}
+                
+                <p><i class="fas fa-calendar"></i> <strong>Added:</strong> {{ med.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+            
+            <div class="medication-actions">
+                <a href="{{ url_for('toggle_medication', med_id=med.id) }}" 
+                   class="btn btn-small {% if med.is_active %}btn-secondary{% else %}btn-success{% endif %}">
+                    <i class="fas fa-power-off"></i> 
+                    {% if med.is_active %}Deactivate{% else %}Activate{% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
